@@ -1,20 +1,20 @@
 # Activity Feed — README
 
-Un mini-projet **Next.js + React + TypeScript** qui affiche un **journal d’activités** (Activity Feed) avec **barre de filtres**, **tri**, **pagination** et **synchro URL**.  
-Objectif : répondre aux *jobs-to-be-done* (debug, compliance, audit, vérification de changements…).
+A **Next.js + React + TypeScript** project that displays an **Activity Feed** with a **filter bar**, **sorting**, **pagination**, and **URL sync**.  
+Goal: address the *jobs-to-be-done* (debug, compliance, audit, verifying changes…).
 
 ---
 
-## ⚙️ Technologies & versions
+## ⚙️ Technologies & Versions
 
-- **Next.js** `14.2.4` (dossier `pages/`, API Routes)
-- **React** `18.2.0` (hooks, composants contrôlés, `memo`)
-- **TypeScript** `5.4.5` (types stricts)
-- **Node.js** ≥ `18` recommandé
+- **Next.js** `14.2.4` (classic `pages/`, API Routes)
+- **React** `18.2.0` (hooks, controlled components, `memo`)
+- **TypeScript** `5.4.5` (strict types)
+- **Node.js** ≥ `18` recommended
 
 ---
 
-##  Démarrage
+## 🚀 Getting Started
 
 ```bash
 npm i
@@ -22,116 +22,108 @@ npm run dev
 # http://localhost:3000
 ```
 
-Build & run prod :
-```bash
-npm run build
-npm start
-```
-
----
 
 ## 🗂️ Architecture
 
 ```
 activity-feed-full/
 ├─ pages/
-│  ├─ index.tsx                 # Page principale (CSR + URL sync)
+│  ├─ index.tsx                 # Main page (CSR + URL sync)
 │  └─ api/
-│     ├─ activities.ts          # GET filtré/trié/paginé + options (server)
-│     └─ websites/[id].ts       # GET nom du website par id (mock server)
+│     ├─ activities.ts          # GET filtered/sorted/paginated + options (server)
+│     └─ websites/[id].ts       # GET website name by id (mock server)
 ├─ components/
-│  ├─ ActivityList.tsx          # Liste d’items + tooltip payload
-│  ├─ FilterBar.tsx             # Barre de filtres complète (desktop)
+│  ├─ ActivityList.tsx          # Item list + payload tooltip
+│  ├─ FilterBar.tsx             # Full filter bar (desktop)
 │  ├─ Pagination.tsx            # Pagination (page / pageSize)
-│  ├─ StatusPill.tsx            # Badge SUCCESS/FAILED/IN PROGRESS
-│  ├─ InfoTooltip.tsx           # Tooltip (payload) en CSS (hover)
+│  ├─ StatusPill.tsx            # SUCCESS/FAILED/IN PROGRESS badge
+│  ├─ InfoTooltip.tsx           # Tooltip (payload) in CSS (hover)
 │  └─ filters/
 │     ├─ Search.tsx
-│     ├─ Select.tsx             # Select générique (string | number)
-│     ├─ Status.tsx             # Select typé Activity['status']
+│     ├─ Select.tsx             # Generic select (string | number)
+│     ├─ Status.tsx             # Typed select for Activity['status']
 │     ├─ DateRange.tsx
 │     ├─ SortDropdown.tsx
 │     ├─ RuleSelect.tsx
 │     └─ CacheState.tsx
 ├─ lib/
-│  ├─ types.ts                  # Types TS (Activity, Filters, ApiResponse…)
+│  ├─ types.ts                  # TS types (Activity, Filters, ApiResponse…)
 │  ├─ url.ts                    # toQuery(...) & parseNumber(...)
 │  └─ utils.ts                  # helpers (humanize, pretty)
 ├─ public/
-│  └─ activities.json           # Données mockées
+│  └─ activities.json           # Mock data
 ├─ styles/
-│  └─ globals.css               # Styles simples (desktop ≥ 1280px)
+│  └─ globals.scss              # Simple styles (desktop ≥ 1280px)
 ├─ package.json, tsconfig.json, next.config.js, ...
 ```
 
-
 ---
 
-## 🧩 Fonctionnalités
+## 🧩 Features
 
-### Filtres & recherche
-- **Search** : recherche full-text sur `subject`, `type`, `description`, `user.name`,  `supportTicket` *(extensible à `information.detailsType`)*.
-- **Status** : `COMPLETED` / `FAILED` / `IN_PROGRESS`.
-- **Subject** (ex: CACHE, DNS…).
-- **Type** (ex: UPDATE, DELETE…).
-- **Website** par **ID** (`websiteId=2`) avec affichage du **nom** via `GET /api/websites/:id`.
-- **DateRange** absolu : deux champs `datetime-local` → filtre sur `createdAt` (de… à…).
-- **Rules** : dropdown des `match` trouvés dans `information.diff.before/after.rules`.
-- **CacheState** : `Tous` / `Désactivé` / `Activé` (déterminé côté serveur par comparaison `before`/`after`, y compris désactivation **globale**).
-- **Sort** : `sortBy = createdAt | updatedAt` + `order = asc | desc`.
-- **Pagination** : `page` & `pageSize` (12 / 25 / 50).
+### Filters & Search
+- **Search**: full-text across `subject`, `type`, `description`, `user.name`, `supportTicket` *(extendable to `information.detailsType`)*.
+- **Status**: `COMPLETED` / `FAILED` / `IN_PROGRESS`.
+- **Subject** (e.g., CACHE, DNS…).
+- **Type** (e.g., UPDATE, DELETE…).
+- **Website** by **ID** (`websiteId=2`) with **name** resolved via `GET /api/websites/:id`.
+- **Absolute DateRange**: two `datetime-local` fields → filter on `createdAt` (from…to…).
+- **Rules**: dropdown of `match` paths found in `information.diff.before/after.rules`.
+- **CacheState**: `All` / `Disabled` / `Enabled` (computed server-side by comparing `before`/`after`, including **global** disable).
+- **Sort**: `sortBy = createdAt | updatedAt` + `order = asc | desc`.
+- **Pagination**: `page` & `pageSize` (12 / 25 / 50).
 
-### Synchro URL
-Toutes les sélections sont encodées dans l’URL pour partage/reload (ex.  
+### URL Sync
+All selections are encoded in the URL for sharing/reload (e.g.  
 `?q=dns&status=FAILED&websiteId=2&rulePath=/images/*&cacheState=disabled&sortBy=updatedAt&order=desc&page=2&pageSize=25`).
 
-### Affichage
-- **Heures locales** .
-- **Tooltip payload** (icône “i”) : affiche une boîte lisible des champs simples du `payload` (ex: `recordType: A`, `host: www`, …).
-- **Badges** de statut : SUCCESS / FAILED / IN PROGRESS.
+### Display
+- **Local time**.
+- **Payload tooltip** (info “i”): readable box of simple `payload` fields (e.g., `recordType: A`, `host: www`, …).
+- **Status badges**: SUCCESS / FAILED / IN PROGRESS.
 
 ---
 
-##  Couverture des *jobs-to-be-done*
+## 🧠 Jobs-to-be-done Coverage
 
-- **Vérifier qu’un changement client est bien passé**  
-  → Filtrer **websiteId** + **Subject/Type** + **Status=COMPLETED**, trier par **updatedAt desc**.
+- **Verify a client-requested change actually went through**  
+  → Filter by **websiteId** + **Subject/Type** + **Status=COMPLETED**, sort by **updatedAt desc**.
 
-- **Identifier rapidement un échec pour débloquer une mise en production**  
-  → **Status=FAILED**, + éventuellement **DateRange** et **websiteId**.
+- **Quickly spot a failure to unblock a production release**  
+  → **Status=FAILED**, optionally **DateRange** and **websiteId**.
 
-- **Debug “503 depuis 15 min”**  
-  → **DateRange** précis (sur la fenêtre de 15 min) + **websiteId** + **Subject/Type** pertinents.
+- **Debug “503 for the last 15 minutes”**  
+  → Precise **DateRange** (15-minute window) + **websiteId** + relevant **Subject/Type**.
 
-- **Compliance : prouver désactivation d’une règle cache avant campagne**  
-  → **RuleSelect** (chemin) + **CacheState=Disabled** + **DateRange** avant la campagne.
+- **Compliance: prove a cache rule was disabled before a campaign**  
+  → **RuleSelect** (path) + **CacheState=Disabled** + **DateRange** before the campaign.
 
-- **Audit : reconstituer le fil d’événements avant incident**  
-  → **DateRange** autour de l’incident + **Sort** par `createdAt asc` pour la chronologie.
+- **Audit: rebuild the event timeline before an incident**  
+  → **DateRange** around the incident + **Sort** by `createdAt asc` for chronology.
 
-- **Douleurs** (“échecs noyés” / “plage de dates précise”)  
-  → **Status=FAILED** + **DateRange** absolu.
+- **Pains** (“failed events lost in noise” / “need an exact date range”)  
+  → **Status=FAILED** + absolute **DateRange**.
 
 ---
 
-##  API (contrat & paramètres)
+## 🔌 API (contract & params)
 
 ### `GET /api/activities`
-**Query params pris en charge :**
-- `q`: string — recherche (subject, type, description, user)
+**Supported query params:**
+- `q`: string — search (subject, type, description, user)
 - `status`: `COMPLETED|FAILED|IN_PROGRESS`
-- `subject`: string exact
-- `type`: string exact
+- `subject`: exact string
+- `type`: exact string
 - `websiteId`: number
-- `fromTs` / `toTs`: timestamps (ms, filtre sur `createdAt`)
-- `rulePath`: string (ex: `/images/*`)
+- `fromTs` / `toTs`: timestamps (ms, filter on `createdAt`)
+- `rulePath`: string (e.g., `/images/*`)
 - `cacheState`: `all|disabled|enabled`
-- `sortBy`: `createdAt|updatedAt` (défaut: `updatedAt`)
-- `order`: `asc|desc` (défaut: `desc`)
-- `page`: number (défaut: 1)
-- `pageSize`: number (défaut: 12, max 200)
+- `sortBy`: `createdAt|updatedAt` (default: `updatedAt`)
+- `order`: `asc|desc` (default: `desc`)
+- `page`: number (default: 1)
+- `pageSize`: number (default: 12, max 200)
 
-**Réponse :**
+**Response:**
 ```ts
 {
   items: Activity[],
@@ -147,34 +139,34 @@ Toutes les sélections sont encodées dans l’URL pour partage/reload (ex.
 ```
 
 ### `GET /api/websites/:id`
-Renvoie le **nom** du site pour un `websiteId` (mock) :
+Returns the **website name** for a `websiteId` (mock):
 ```json
 { "id": 2, "name": "Website 2" }
 ```
 
 ---
 
-##  Détails techniques
+## 🧱 Technical Details
 
-- **TypeScript strict** : `lib/types.ts` définit `Activity`, `Filters`, `ApiResponse`, etc.
-- **Select générique** (`components/filters/Select.tsx`)  
-  Accepte `string[]` ou `{ value: number|string, label: string }`.  
-  Pour Website : `valueType="number"` → renvoie un **number** (ID).
-- **Status typé** (`components/filters/Status.tsx`)  
-  Props typées sur `Activity['status']` → plus de cast `unknown`.
-- **Rules + CacheState côté serveur**  
-  La logique (diff `before/after`, TTL=0, `enabled:false`, `cache→bypass`, disparition de la règle, **globale** `enabled:true → false`) est calculée dans `pages/api/activities.ts`.  
-  Le front ne fait que sélectionner `rulePath` + `cacheState`.
-- **Pagination serveur** : calcule `total` puis applique le `slice` selon `page` / `pageSize`.
-- **Synchro URL** : `lib/url.ts` construit un querystring **propre** (on évite d’écrire les valeurs par défaut).
-- **Performances UI** : composants de filtres simples, contrôlés et `memo` pour limiter les rerenders.
+- **Strict TypeScript**: `lib/types.ts` defines `Activity`, `Filters`, `ApiResponse`, etc.
+- **Generic Select** (`components/filters/Select.tsx`)  
+  Accepts `string[]` or `{ value: number|string, label: string }`.  
+  For Website: `valueType="number"` → returns a **number** (ID).
+- **Typed Status** (`components/filters/Status.tsx`)  
+  Props typed with `Activity['status']` → no `unknown` casts.
+- **Rules + CacheState on the server**  
+  Logic (diff `before/after`, TTL=0, `enabled:false`, `cache→bypass`, rule disappearance, **global** `enabled:true → false`) computed in `pages/api/activities.ts`.  
+  The client only selects `rulePath` + `cacheState`.
+- **Server pagination**: computes `total`, then slices by `page` / `pageSize`.
+- **URL sync**: `lib/url.ts` builds a clean query string (avoids writing default values).
+- **UI performance**: simple, controlled filter components and `memo` to limit rerenders.
 
 ---
 
-##  Dates : locale vs UTC
+## 🕒 Dates: Local vs UTC
 
-Les données sont en ISO (UTC).  
-**Affichage en heure locale**  dans `ActivityList.tsx` :
+Data is ISO (UTC).  
+**Display in local time** in `ActivityList.tsx`:
 
 ```ts
 const fmtLocal = (iso: string) =>
@@ -184,53 +176,48 @@ const fmtLocal = (iso: string) =>
   }).format(new Date(iso));
 
 // Usage
-Créé: {fmtLocal(a.createdAt)} | Maj: {fmtLocal(a.updatedAt)}
+Created: {fmtLocal(a.createdAt)} | Updated: {fmtLocal(a.updatedAt)}
 ```
 
 ---
 
-##  Scénarios d’utilisation
+## 🧪 Usage Scenarios
 
-- **Échecs récents sur Website 3** : `status=FAILED`, `websiteId=3`, `sortBy=updatedAt`, `order=desc`.
-- **Prouver désactivation cache `/images/*` avant campagne** :  
-  `rulePath=/images/*`, `cacheState=disabled`, + `fromTs`/`toTs` couvrant la période.
-- **Chronologie avant incident** : `websiteId=1`, `fromTs`/`toTs` autour de l’heure d’incident, `sortBy=createdAt`, `order=asc`.
-
----
-
-## 📜 Commandes NPM
-
-- `npm run dev` : dev server (HMR)
-- `npm run build` : build production
-- `npm start` : serveur de prod Next.js
+- **Recent failures on Website 3**: `status=FAILED`, `websiteId=3`, `sortBy=updatedAt`, `order=desc`.
+- **Prove cache rule `/images/*` was disabled before a campaign**:  
+  `rulePath=/images/*`, `cacheState=disabled`, plus `fromTs`/`toTs` covering the period.
+- **Timeline before an incident**: `websiteId=1`, `fromTs`/`toTs` around the incident time, `sortBy=createdAt`, `order=asc`.
 
 ---
 
-## ⚠️ Limites & pistes V2
+## 📜 NPM Scripts
 
-**Limites (V1)**
+- `npm run dev`: dev server (HMR)
+- `npm run build`: production build
+- `npm start`: Next.js production server
 
-1- Catalogue d’IDs partiel : seul websiteId est résolu en nom (mock). userId, projectId, applicationId restent bruts.
-
-2- Filtres dispersés : plusieurs contrôles visibles en même temps.
-
-3- Pas de filtre “ticket” : on ne peut pas cibler rapidement un supportTicket.
-
-4- Pas de visualisation : liste uniquement, aucune vue synthétique.
-
-**Pistes V2**
-
-1- Généraliser la résolution d’IDs : ajouter des endpoints pour users, projects, apps (même principe que websites)
-
-2- Filter Builder : regrouper tous les filtres dans un seul dropdown avec choix des filtres à ajouter (plus compact).
-
-3-Filtre par ticket : champ dédié ticket (ex: SUP-1749) en plus de la recherche texte.
-
-4- Charts : petit bloc “Overview” (compte par statut, timeline d’événements) pour visualiser tendances & pics rapidement.
 ---
 
-## 💡 Conseils
+## ⚠️ Limitations & V2 Ideas
 
-- Centraliser les valeurs par défaut & labels dans `lib/constants.ts` (optionnel).
-- Conserver `package-lock.json`/`yarn.lock` au repo pour des builds reproductibles.
-- `.gitignore` classique Next/Node (node_modules, .next, logs, env, caches…).
+**Limitations (V1)**
+
+1. Partial ID catalog: only `websiteId` is resolved to a name (mock). `userId`, `projectId`, `applicationId` remain raw.
+2. Scattered filters: many controls visible at the same time.
+3. No “ticket” filter: you can’t quickly target a `supportTicket`.
+4. No visualization: list only, no summary views.
+
+**V2 Ideas**
+
+1. Generalize ID resolution: add endpoints for users, projects, apps (same pattern as websites).
+2. Filter Builder: group all filters into a single dropdown with “add filter” choices (more compact).
+3. Ticket filter: dedicated `ticket` field (e.g., `SUP-1749`) in addition to text search.
+4. Charts: small “Overview” block (count by status, event timeline) to quickly see trends & spikes.
+
+---
+
+## 💡 Tips
+
+- Centralize defaults & labels in `lib/constants.ts` (optional).
+- Keep `package-lock.json`/`yarn.lock` in the repo for reproducible builds.
+- Use a standard Next/Node `.gitignore` (node_modules, .next, logs, env, caches…).

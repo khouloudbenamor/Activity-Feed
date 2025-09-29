@@ -1,3 +1,23 @@
+$bp-desktop: 1280px;
+
+@mixin desktop {
+  @media (min-width: $bp-desktop) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: calc(#{$bp-desktop} - 1px)) {
+    @content;
+  }
+}
+
+@mixin desktop-narrow {
+  @media (max-width: calc(#{$bp-desktop} - 1px)) and (any-hover: hover) and (any-pointer: fine) {
+    @content;
+  }
+}
+
 :root {
   --bg: #f7f8fb;
   --card: #ffffff;
@@ -8,6 +28,8 @@
   --progress: #f59e0b;
   --ink: #0f172a;
 }
+
+/* --- Base --- */
 * {
   box-sizing: border-box;
 }
@@ -19,11 +41,27 @@ body {
   background: var(--bg);
   color: var(--ink);
 }
+
 .container {
-  max-width: 1280px;
-  margin: 24px auto;
-  padding: 0 16px;
+  max-width: 100%;
+  margin: 16px auto;
+  padding: 0 12px;
+
+  @include desktop {
+    max-width: 1280px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
 }
+
+/* Hide on desktop <1280 (mobile <1280 still visible) */
+@include desktop-narrow {
+  .container {
+    display: none;
+  }
+}
+
+/* --- Card --- */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -31,17 +69,25 @@ body {
   padding: 12px 16px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
-.filtersGrid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
-}
+
+/* --- Filtres --- */
+.filtersGrid,
 .filtersRow {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
-  margin-top: 8px;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  @include desktop {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+
+  &.filtersRow {
+    margin-top: 8px;
+  }
 }
+
+/* --- Inputs --- */
 .input,
 select {
   width: 100%;
@@ -50,33 +96,42 @@ select {
   border-radius: 8px;
   background: #fff;
 }
+
+/* --- Segmented control --- */
 .segment {
   display: inline-flex;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
+
+  button {
+    border: none;
+    background: #fff;
+    padding: 8px 12px;
+    cursor: pointer;
+
+    &.active {
+      background: #111827;
+      color: #fff;
+    }
+  }
 }
-.segment button {
-  border: none;
-  background: #fff;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-.segment button.active {
-  background: #111827;
-  color: #fff;
-}
+
+/* --- Buttons --- */
 .btn {
   border: 1px solid var(--border);
   background: #fff;
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
+
+  &.pill {
+    border-radius: 9999px;
+    padding: 6px 12px;
+  }
 }
-.btn.pill {
-  border-radius: 9999px;
-  padding: 6px 12px;
-}
+
+/* --- Badges --- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -86,35 +141,48 @@ select {
   padding: 4px 10px;
   font-size: 12px;
   min-width: 86px;
+
+  &.success {
+    background: #e9f7e2;
+    color: #246b00;
+    border: 1px solid #cbe8bf;
+  }
+  &.failed {
+    background: #fde8e8;
+    color: #7f1d1d;
+    border: 1px solid #f8c7c7;
+  }
+  &.progress {
+    background: #fff6e5;
+    color: #7a4e00;
+    border: 1px solid #ffe4b8;
+  }
 }
-.badge.success {
-  background: #e9f7e2;
-  color: #246b00;
-  border: 1px solid #cbe8bf;
-}
-.badge.failed {
-  background: #fde8e8;
-  color: #7f1d1d;
-  border: 1px solid #f8c7c7;
-}
-.badge.progress {
-  background: #fff6e5;
-  color: #7a4e00;
-  border: 1px solid #ffe4b8;
-}
+
+/* --- Liste --- */
 .list {
   margin-top: 8px;
 }
+
 .item {
   display: grid;
-  grid-template-columns: 220px 120px auto 240px 24px;
-  align-items: center;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 8px;
   border-top: 1px solid var(--border);
   padding: 14px 8px;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  @include desktop {
+    grid-template-columns: 220px 120px auto 240px 24px;
+    align-items: center;
+    gap: 0;
+  }
 }
-.item:first-child {
-  border-top: none;
-}
+
 .left-date {
   color: #111827;
   font-size: 14px;
@@ -132,23 +200,31 @@ select {
   font-size: 12px;
   margin-top: 6px;
 }
+
+/* --- User block --- */
 .user {
   display: flex;
   align-items: center;
   gap: 10px;
   justify-content: flex-end;
+
+  @include mobile {
+    justify-content: flex-start;
+  }
 }
+
 .avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   background: #0a3445;
+  color: #fff;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-weight: 600;
 }
+
 .caret {
   width: 0;
   height: 0;
@@ -157,6 +233,7 @@ select {
   border-top: 6px solid #9ca3af;
   margin-left: auto;
 }
+
 .i {
   display: inline-flex;
   align-items: center;
@@ -168,32 +245,37 @@ select {
   font-size: 12px;
   margin-left: 6px;
 }
+
+/* --- Tooltip --- */
 .tipWrap {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   position: relative;
+
+  .tipBubble {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #111827;
+    min-width: 220px;
+    z-index: 20;
+  }
+
+  &:hover .tipBubble {
+    display: block;
+  }
 }
-.tipBubble {
-  display: none;
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 6px);
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-  padding: 8px 10px;
-  white-space: pre-wrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  color: #111827;
-  min-width: 220px;
-  z-index: 20;
-}
-.tipWrap:hover .tipBubble {
-  display: block;
-}
+
 .tipTitle {
   display: inline-flex;
   align-items: center;
@@ -201,11 +283,13 @@ select {
   font-weight: 500;
   margin-right: 6px;
 }
-/* sort dropdown */
+
+/* --- Sort dropdown --- */
 .menu {
   position: relative;
   display: inline-block;
 }
+
 .sortBtn {
   display: inline-flex;
   align-items: center;
@@ -216,6 +300,7 @@ select {
   background: #fff;
   cursor: pointer;
 }
+
 .menuPopover {
   position: absolute;
   top: 110%;
@@ -228,10 +313,12 @@ select {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
   padding: 10px;
 }
+
 .menuGroupTitle {
   font-weight: 700;
   margin: 6px 0 8px;
 }
+
 .menuItem {
   width: 100%;
   text-align: left;
@@ -242,13 +329,15 @@ select {
   cursor: pointer;
   display: flex;
   align-items: center;
+
+  &:hover {
+    background: #f3f4f6;
+  }
+  &.active {
+    background: #eef2ff;
+  }
 }
-.menuItem:hover {
-  background: #f3f4f6;
-}
-.menuItem.active {
-  background: #eef2ff;
-}
+
 .check {
   margin-left: auto;
 }
@@ -257,14 +346,20 @@ select {
   background: var(--border);
   margin: 10px 0;
 }
-/* pagination */
+
+/* --- Pagination --- */
 .pagination {
   display: flex;
   align-items: center;
   gap: 12px;
   justify-content: flex-end;
   margin-top: 12px;
-}
-.pagination .count {
-  color: #6b7280;
+
+  @include mobile {
+    justify-content: center;
+  }
+
+  .count {
+    color: #6b7280;
+  }
 }
