@@ -64,7 +64,6 @@ activity-feed-full/
 ├─ package.json, tsconfig.json, next.config.js, ...
 ```
 
-> Astuce : vous pouvez ajouter un `lib/constants.ts` (routes, labels, formats, defaults) pour centraliser les constantes globales.
 
 ---
 
@@ -87,7 +86,7 @@ Toutes les sélections sont encodées dans l’URL pour partage/reload (ex.
 `?q=dns&status=FAILED&websiteId=2&rulePath=/images/*&cacheState=disabled&sortBy=updatedAt&order=desc&page=2&pageSize=25`).
 
 ### Affichage
-- **Heures locales** (UX) ou **UTC** (audit) — cf. section “Dates”.
+- **Heures locales** .
 - **Tooltip payload** (icône “i”) : affiche une boîte lisible des champs simples du `payload` (ex: `recordType: A`, `host: www`, …).
 - **Badges** de statut : SUCCESS / FAILED / IN PROGRESS.
 
@@ -175,7 +174,7 @@ Renvoie le **nom** du site pour un `websiteId` (mock) :
 ##  Dates : locale vs UTC
 
 Les données sont en ISO (UTC).  
-**Affichage en heure locale** (recommandé UX) dans `ActivityList.tsx` :
+**Affichage en heure locale**  dans `ActivityList.tsx` :
 
 ```ts
 const fmtLocal = (iso: string) =>
@@ -187,8 +186,6 @@ const fmtLocal = (iso: string) =>
 // Usage
 Créé: {fmtLocal(a.createdAt)} | Maj: {fmtLocal(a.updatedAt)}
 ```
-
-> Pour un affichage **UTC** (audit strict), ajoute `timeZone: 'UTC'` aux options.
 
 ---
 
